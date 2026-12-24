@@ -5,7 +5,7 @@ from pathlib import Path
 
 from dialogues import OPS, service
 
-from turntrial.compiler import canonical, read
+from conversable.compiler import canonical, read
 
 SOURCES = read(Path(__file__).with_name("original_sources.yaml")) | OPS
 

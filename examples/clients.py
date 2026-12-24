@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from turntrial.extract import labeled, local
+from conversable.extract import labeled, local
 
 rows = json.loads(Path(__file__).with_suffix(".json").read_text())
 catalog = {

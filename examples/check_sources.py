@@ -8,7 +8,7 @@ import httpx
 import pytest
 from wikifuse.api import WikidataClient, WikipediaClient
 
-from turntrial.compiler import read
+from conversable.compiler import read
 
 HERE = Path(__file__).parent
 ROOT = HERE.resolve().parents[2]

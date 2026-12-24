@@ -1,10 +1,10 @@
 [project]
-name = "turntrial"
+name = "conversable"
 version = "0.1.0.dev0"
-description = "Build and benchmark conversational interfaces for typed APIs offline"
+description = "Build conversational interfaces for typed Python functions and OpenAPI services"
 requires-python = ">=3.11"
 readme = "README.md"
-keywords = ["conversation", "openapi", "benchmark", "evaluation"]
+keywords = ["conversation", "openapi", "dialogue", "framework"]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Developers",
@@ -13,9 +13,9 @@ classifiers = [
 dependencies = ["PyYAML>=6.0.2", "jsonschema>=4.23"]
 
 [project.urls]
-Homepage = "https://github.com/gojiplus/turntrial"
-Repository = "https://github.com/gojiplus/turntrial"
-Issues = "https://github.com/gojiplus/turntrial/issues"
+Homepage = "https://github.com/gojiplus/conversable"
+Repository = "https://github.com/gojiplus/conversable"
+Issues = "https://github.com/gojiplus/conversable/issues"
 
 [project.optional-dependencies]
 models = ["litellm>=1.70"]

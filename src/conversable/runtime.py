@@ -1,4 +1,4 @@
-"""A single-process, mock-only event boundary."""
+"""Single-process conversations with mock dispatch or explicitly registered readers."""
 
 import json
 import time
@@ -7,6 +7,7 @@ from threading import RLock
 
 from .compiler import canonical, compile_api, compile_functions, digest, require, valid
 from .extract import labeled
+from .readers import ReaderGateway
 
 ORDER = "path.order_id"
 LINE = "body.line_id"
@@ -322,8 +323,24 @@ class Agent:
     def from_functions(cls, registry, overlay=None, **kwargs):
         return cls(compile_functions(registry, overlay), **kwargs)
 
+    @classmethod
+    def from_readers(
+        cls, registry, *, authorize, overlay=None, context=None, interpreter=None
+    ):
+        """Enable only the supplied trusted readers, with a host check on every call."""
+        gateway = ReaderGateway(registry, authorize, overlay)
+        return cls(
+            gateway.spec, context=context, interpreter=interpreter, gateway=gateway
+        )
+
     def compile_report(self):
-        return self.spec.report()
+        report = self.spec.report()
+        if isinstance(self.gateway, ReaderGateway):
+            report["live_ready"] = len(self.ops)
+            for op in report["operations"]:
+                op.update(reason="local reader", missing_live=[])
+                op["modes"].append("local")
+        return report
 
     def validate(self, draft, context):
         return validate(
@@ -462,7 +479,10 @@ class Agent:
                 state["pending"] = dispatch_id
                 self.sessions[session_id] = deepcopy(state)
                 try:
-                    receipt = self.gateway.execute(call, dispatch_id)
+                    if isinstance(self.gateway, ReaderGateway):
+                        receipt = self.gateway.lookup(call, dispatch_id, actor)
+                    else:
+                        receipt = self.gateway.execute(call, dispatch_id)
                     state["pending"] = None
                     d["disposition"] = receipt["status"]
                     q = dict(kind="result", receipt=receipt)
@@ -561,6 +581,17 @@ def render(q):
             ]
         return "\n".join([q.get("label", "Choose an operation"), *options])
     if kind == "result":
+        receipt = q["receipt"]
+        if receipt["status"] == "returned":
+            value = receipt["value"]
+            return value if isinstance(value, str) else canonical(value)
+        errors = {
+            "denied": "Permission denied.",
+            "unavailable": "Lookup unavailable.",
+            "invalid_result": "The lookup returned an unexpected value.",
+        }
+        if receipt["status"] in errors:
+            return errors[receipt["status"]]
         return (
             "Mock request " + q["receipt"]["status"] + " " + q["receipt"].get("id", "")
         )

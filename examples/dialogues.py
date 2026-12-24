@@ -12,8 +12,8 @@ from understudy.check import check
 from understudy.models import Expectations, Persona, Scene
 from understudy.runner import run
 
-from turntrial.bench import respond
-from turntrial.compiler import canonical, digest, read
+from conversable.bench import respond
+from conversable.compiler import canonical, digest, read
 
 HERE = Path(__file__).parent
 CAT = read(HERE / "catalog.yaml")

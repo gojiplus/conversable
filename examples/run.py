@@ -4,9 +4,9 @@ from pathlib import Path
 from clients import catalog, probes, rows
 from direct import DirectMenu
 
-from turntrial import Agent
-from turntrial.bench import Benchmark, Driver
-from turntrial.extract import lookup, returns
+from conversable import Agent
+from conversable.bench import Benchmark, Driver
+from conversable.extract import lookup, returns
 
 HERE = Path(__file__).parent
 

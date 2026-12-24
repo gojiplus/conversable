@@ -8,8 +8,8 @@ import dialogues as study
 import pytest
 from inventory import SOURCES, inventory
 
-from turntrial import Agent
-from turntrial.compiler import canonical
+from conversable import Agent
+from conversable.compiler import canonical
 
 REPORTS = Path(__file__).resolve().parents[1] / "reports"
 
