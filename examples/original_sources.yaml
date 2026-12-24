@@ -1,0 +1,48 @@
+datasetDownloads:
+  service: dataverse
+  source: gojiplus/data-tally@eb17cbb/src/data_tally/core.py#collect
+  result: "One Dataset with a persistent DOI including doi: prefix. Returns a collection dict."
+recordDownloads:
+  service: zenodo
+  source: gojiplus/data-tally@eb17cbb/src/data_tally/core.py#collect
+  result: "One Dataset with a concept record ID. Digit string, not a quantity. Collection dict."
+hubDownloads:
+  service: huggingface
+  source: gojiplus/data-tally@eb17cbb/src/data_tally/core.py#collect
+  result: "One Dataset identified by owner/name. Collection dict."
+pythonDownloads:
+  service: pepy
+  source: gojiplus/package-tally@710bb55/src/package_tally/core.py#collect
+  result: "One PyPI Package. Exact badge count inside a collection dict."
+rDownloads:
+  service: cran
+  source: gojiplus/package-tally@710bb55/src/package_tally/core.py#collect
+  result: "One CRAN Package. Coverage ends at the last complete day. Collection dict."
+videoStats:
+  service: youtube
+  source: gojiplus/tuber@4f61f0d/R/get_stats.R#get_video_stats
+  result: "One 11-character video ID narrowed from a character vector. Data frame."
+player:
+  service: cricinfo
+  source: outside-edge/python-espncricinfo@e77ca5b/espncricinfo/player.py#Player
+  result: "Player object. Client accepts int or str. Preserve the string on input."
+seriesMatch:
+  service: cricinfo
+  source: outside-edge/python-espncricinfo@e77ca5b/espncricinfo/match.py#Match
+  result: "Match object. Require the optional series ID. Client accepts int or str for both IDs."
+search:
+  service: wayback
+  source: soodoku/wayback@2264935/src/wayback/_client.py#WaybackClient.search
+  result: "Iterator of CdxRecord. Single HTTP(S) URL with other options left at client defaults."
+dailyWeather:
+  service: weather
+  source: gojiplus/get-weather-data@c4b22be/src/get_weather_data/main.py#Weather.get
+  result: "WeatherResult. Only ZIP strings and ISO dates. Omit optional elements vector."
+weatherRange:
+  service: weather
+  source: gojiplus/get-weather-data@c4b22be/src/get_weather_data/main.py#Weather.get_range
+  result: "List of daily results. ZIP string, ordered ISO dates. No coordinate tuple or elements vector."
+hourlyRange:
+  service: weather
+  source: gojiplus/get-weather-data@c4b22be/src/get_weather_data/main.py#Weather.get_hourly
+  result: "List of HourlyResult. ZIP string and ordered ISO dates. Require optional end date."

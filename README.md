@@ -2,6 +2,25 @@
 
 Converse turns a small API into a guided conversation and tests it against other ways to ask for the same thing. This is an offline engineering prototype. The default gateway records requests in memory. It cannot contact a retailer or invoke a registered function.
 
+## Two requests across client APIs
+
+[Client types and source links](reports/clients.md) · [Coverage and exclusions](reports/scope.md) · [Results](reports/dialogues.md)
+
+The expanded benchmark covers 36 operations under 27 service labels from 20 repositories. Each of 18 conversations contains two independent requests in sequence. The second becomes visible only after the first receipt. We repeat each conversation with different wording, four interfaces and six submission limits. That gives 864 sessions on 18 goal pairs. This does not test simultaneous intent resolution or execution chains.
+
+| Four submissions available | Familiar wording, both goals | Rephrased, both goals |
+|---|---:|---:|
+| Menu | 7/18 | 7/18 |
+| Form | 18/18 | 18/18 |
+| Local rules with menu fallback | 16/18 | 0/18 |
+| Local rules with grouped fallback | 16/18 | 0/18 |
+
+The rules were written alongside the familiar examples. Rephrasing exposes their dependence on those templates. With six submissions, grouped fallback recovers all 18 rephrased sessions. The form finishes in four submissions by design because the simulator knows which operation to select and all its inputs. No human ease or naturalness score follows from these numbers.
+
+For example, the user asks for a walk from Union Station to Millennium Park. The local rule extracts both place names and asks about alternatives. The expected boolean is false. Another request asks for the status of OCR task 000421. Its ID must stay a string. Tests reject invalid date ranges, out-of-range coordinates, non-scalar fields and invalid choices. The [catalog](examples/catalog.yaml) is separate from the [goal scripts](examples/requests.json) and [alternative wording](examples/rephrasings.json).
+
+Run `make dialogues` for the integration tests and simulation. It uses the same isolated Understudy setup as `make patience`. Results go to runs/dialogues. The rows include per-reply local processing times in milliseconds. They omit user wait, network latency and actual service processing. Costs and naturalness remain unknown. Run `make check-sources` in the sibling workspace with R and checkmate installed for the additional client checks. The included fixtures require no live credentials.
+
 ## How much patience does each interface require?
 
 [Understudy results](reports/patience.md) cover 12 lookup goals across nine services. Each goal has four phrasings. The simulator selects the intended operation when shown a menu, knows the required values and stops after a specified number of submissions. A form collects the fields together. A menu asks for them one at a time. Both begin with an operation choice.

@@ -1,0 +1,163 @@
+# Read-only fixture projections. The host supplies credentials, sessions and clocks.
+domains:
+  text: {type: string, pattern: '\S'}
+  token: {type: string, pattern: '^\S+$'}
+  date: {type: string, format: date}
+  language: {type: string, enum: [en, es, fr, hi]}
+  latitude: {type: number, minimum: -90, maximum: 90}
+  longitude: {type: number, minimum: -180, maximum: 180}
+  count: {type: integer, minimum: 1}
+  flag: {type: boolean, default: false}
+  doi: {type: string, pattern: '^10\.[0-9]{4,9}/\S+$'}
+  name: {type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$'}
+operations:
+  wikiSummary:
+    service: Wikipedia
+    source: gojiplus/wikifuse@b1759a3/wikifuse/api.py#WikipediaClient.get_article_extract
+    fields: {title: text, language: language, sentences: {type: integer, minimum: 1, default: 10}}
+    result: "dict. Four language codes in this fixture. Ask for a length explicitly."
+    match: 'Summarize (?P<title>.+) in (?P<language>\w+) in (?P<sentences>\d+) sentences'
+  wikiSearch:
+    service: Wikipedia
+    source: gojiplus/wikifuse@b1759a3/wikifuse/api.py#WikipediaClient.search_articles
+    fields: {query: text, language: language, limit: {type: integer, minimum: 1, default: 10}}
+    result: "List of dicts. Restrict languages and require a result limit."
+    match: 'Search Wikipedia for (?P<query>.+) in (?P<language>\w+)'
+  entity:
+    service: Wikidata
+    source: gojiplus/wikifuse@b1759a3/wikifuse/api.py#WikidataClient.get_entity
+    fields: {qid: {type: string, pattern: '^Q[1-9][0-9]*$'}}
+    result: "Entity. Keep default English language list."
+    match: 'Wikidata entity (?P<qid>Q\d+)'
+  videos:
+    service: youtube
+    source: gojiplus/tuber@4f61f0d/R/yt_search.R#yt_search
+    fields:
+      term: text
+      type: {type: string, enum: [video, channel, playlist], default: video}
+      max_results: {type: integer, minimum: 1, maximum: 500, default: 50}
+    result: "Search results. Ask for one resource type and count. Host owns authentication."
+    match: 'Find (?P<max_results>\d+) YouTube (?P<type>video|playlist|channel)s about (?P<term>.+)'
+  channelReport:
+    service: YouTube Analytics
+    source: gojiplus/tubern@8e5dfa3/R/get_report.R#get_report
+    fields:
+      metrics: {type: string, enum: [views, likes, comments]}
+      start_date: date
+      end_date: date
+    result: "Report rows. One metric from the vector, absolute dates only. Host fixes ids to channel==MINE."
+    match: 'My channel (?P<metrics>\w+) from (?P<start_date>[0-9-]+) to (?P<end_date>[0-9-]+)'
+  groupItems:
+    service: YouTube Analytics
+    source: gojiplus/tubern@8e5dfa3/R/list_group_items.R#list_group_items
+    fields: {group_id: token}
+    result: "Named list. Preserve the opaque group ID including slashes."
+    match: 'List items in group (?P<group_id>\S+)'
+  airDates:
+    service: TV Archive
+    source: notnews/archive_news_cc@3fef071/src/archive_news_cc/identifiers.py#build_query
+    fields: {contributor: {type: string, pattern: '^[A-Z0-9]+$'}, start_date: date, end_date: date}
+    result: "Query string for search, which returns an iterator of dicts. Require station and air dates. Exclude publication filter since."
+    match: 'Shows on (?P<contributor>[A-Z0-9]+) from (?P<start_date>[0-9-]+)'
+  tvMetadata:
+    service: TV Archive
+    source: notnews/archive_news_cc@3fef071/src/archive_news_cc/fetch.py#fetch_metadata
+    fields: {identifier: token}
+    result: "Metadata dict for one archive identifier."
+    match: 'Metadata for archive item (?P<identifier>\S+)'
+  walk:
+    service: Google Routes
+    source: gojiplus/diversion@a1ca9fa/src/diversion/route_finder.py#compute_routes
+    fields: {origin: text, destination: text, alternatives: flag}
+    result: "List of routes. No intermediate stops. Make the boolean choice explicit."
+    match: 'Walk from (?P<origin>.+?) to (?P<destination>.+)'
+  place:
+    service: Google Places
+    source: gojiplus/diversion@a1ca9fa/src/diversion/poi_enricher.py#resolve_place
+    fields: {query: text}
+    result: "First matching Place for user review. A match does not verify intent."
+    match: 'Look up the place (?P<query>.+)'
+  coverage:
+    service: Street View
+    source: geosensing/streetsight@c7790a7/src/gsview/streetview.py#StreetViewClient.check_coverage
+    fields: {lat: latitude, lon: longitude}
+    result: "CoverageResult. Metadata only. Fixture bounds coordinates in degrees."
+    match: 'Street View at (?P<lat>[-.0-9]+), (?P<lon>[-.0-9]+)'
+  timezone:
+    service: GeoNames
+    source: themains/know-your-ip@d670671/src/know_your_ip/core.py#geonames_timezone
+    fields: {lat: latitude, lng: longitude}
+    result: "Prefixed dict. Longitude is lng here. Host owns username."
+    match: 'Time zone at (?P<lat>[-.0-9]+), (?P<lng>[-.0-9]+)'
+  analysisStatus:
+    service: VirusTotal
+    source: themains/virustotal@4c51397/R/get_analysis.R#get_analysis
+    fields: {id: token}
+    result: "Analysis status list. Existing synthetic job only. No scans or uploads."
+    match: 'Status of analysis (?P<id>\S+)'
+  packageFunding:
+    service: PyPI
+    source: recite/pip-fund@aa5166b/src/pip_fund/discovery.py#FundingDiscovery._query_pypi
+    fields: {name: name, version: {type: [string, 'null'], minLength: 1}}
+    result: "Funding links, repository and failure tuple. Project two fields of Package. Null version means latest."
+    match: 'Funding for PyPI package (?P<name>\S+)'
+  repoFunding:
+    service: GitHub
+    source: recite/pip-fund@aa5166b/src/pip_fund/discovery.py#FundingDiscovery._query_github
+    fields: {package: name, repository: {type: string, pattern: '^[\w.-]+/[\w.-]+$'}}
+    result: "Links and failures. Read FUNDING.yml only."
+    match: 'Look up funding for (?P<package>\S+) at (?P<repository>\S+)'
+  osfFiles:
+    service: OSF
+    source: recite/softverse@3fc6e93/softverse/sources/osf.py#node_files
+    fields: {node_id: token}
+    result: "List of OSFFile across providers. Host supplies budget."
+    match: 'Files in OSF project (?P<node_id>\S+)'
+  citations:
+    service: OpenAlex
+    source: recite/anekanta@1ad64a8/src/anekanta/discover.py#discover
+    fields: {doi: doi}
+    result: "One DOI from the argument namespace. Citing works are paged and saved to disk by the client. Mock lookup only."
+    match: 'Citations for (?P<doi>\S+)'
+  registeredTitle:
+    service: Crossref and DataCite
+    source: recite/softverse@3fc6e93/paper/validate_bib.py#registered_title
+    fields: {doi: doi}
+    result: "String or None. One client operation with DataCite fallback after Crossref."
+    match: 'Registered title for (?P<doi>\S+)'
+  recentRepos:
+    service: Bluesky
+    source: gojiplus/advertiser@e74a189/scripts/post_repo_to_bsky.py#recent_feed_names
+    fields: {handle: token, cooldown_days: {type: integer, minimum: 1, default: 90}}
+    result: "Set of repository names. Host supplies reference clock and session. Require an explicit window."
+    match: 'Repositories mentioned by (?P<handle>\S+) in the last (?P<cooldown_days>\d+) days'
+  ocrStatus:
+    service: ABBYY
+    source: gojiplus/abbyyR@b95d31fccb/R/getTaskStatus.R#getTaskStatus
+    fields: {taskId: token}
+    result: "Data frame coerced to character. NULL default fails at runtime. Historical client."
+    match: 'Status of OCR task (?P<taskId>\S+)'
+  batchDetails:
+    service: Captricity
+    source: gojiplus/captr@a021f2f61e/R/get_batch_details.R#get_batch_details
+    fields: {batch_id: token}
+    result: "List. Client rejects empty string and NULL. Historical client."
+    match: 'Details of batch (?P<batch_id>\S+)'
+  colors:
+    service: Clarifai
+    source: gojiplus/clarifai@4321a1e6b5/R/get_color_urls.R#get_color_urls
+    fields: {img_urls: {type: string, pattern: '^https://\S+$'}, meta: flag}
+    result: "One HTTPS URL instead of a vector. Results or full response according to meta. Historical POST, mock only."
+    match: 'Colors in (?P<img_urls>https://\S+)'
+  records:
+    service: zenodo
+    source: recite/softverse@3fc6e93/softverse/sources/zenodo.py#search
+    fields: {query: text, community: token, max_records: count}
+    result: "List of ZenodoRecord. Ask for community and cap. Host controls authentication."
+    match: 'Search Zenodo for (?P<query>.+?) in (?P<community>\S+)'
+  publishedVersion:
+    service: dataverse
+    source: recite/softverse@3fc6e93/softverse/sources/dataverse.py#fetch_version_metadata
+    fields: {doi: doi}
+    result: "Metadata, error and status tuple. Latest published only. Client archive writes excluded."
+    match: 'Published version of (?P<doi>\S+)'

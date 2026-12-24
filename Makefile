@@ -19,3 +19,13 @@ SIM = uv run --isolated --python 3.12 --frozen --with $(UNDERSTUDY) python
 patience:
 	$(SIM) -m pytest -q examples/check_patience.py
 	$(SIM) examples/patience.py
+
+.PHONY: dialogues check-sources
+dialogues:
+	$(SIM) -m pytest -q examples/check_dialogues.py
+	$(SIM) examples/dialogues.py
+
+check-sources:
+	$(PYTHON) examples/check_clients.py
+	Rscript --vanilla examples/check_sources.R
+	uv run --isolated --python 3.12 --frozen --with ../wikifuse --with internetarchive --with httpx python -m pytest -q examples/check_sources.py

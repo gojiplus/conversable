@@ -88,12 +88,12 @@ def extract(text, draft, ops):
 class App:
     """Understudy adapter. The agent sees only public turns and the shared service."""
 
-    def __init__(self, spec, arm):
+    def __init__(self, spec, arm, interpreter=extract):
         self.gateway = Gateway()
         self.driver = Driver(
             Agent(
                 spec,
-                interpreter=extract if arm.startswith("local") else None,
+                interpreter=interpreter if arm.startswith("local") else None,
                 gateway=self.gateway,
             )
         )

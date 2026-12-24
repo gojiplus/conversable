@@ -42,7 +42,15 @@ def remaining_refundable_quantity(args, context):
     )
 
 
+def ordered_dates(args, context):
+    # Both values already passed the ISO date check, so lexical order is chronological.
+    if args["query.start_date"] > args["query.end_date"]:
+        return "query.end_date"
+    return None
+
+
 HOOKS = {
+    "ordered_dates": ordered_dates,
     "authorized_order_lines": authorized_order_lines,
     "remaining_refundable_quantity": remaining_refundable_quantity,
 }
@@ -99,7 +107,9 @@ def validate(op, mentions, context):
             invalid.append(key)
     if not (missing or invalid or unresolved):
         for name in op.get("validate", []):
-            if name not in HOOKS or "orders" not in context:
+            if name not in HOOKS or (
+                name == "remaining_refundable_quantity" and "orders" not in context
+            ):
                 pending.append(name)
             else:
                 error = HOOKS[name](args, context)

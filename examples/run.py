@@ -42,6 +42,8 @@ def client_agent(extra=None, review=False):
             }
         }
         configs[name] = {"effect": "read", "label": name}
+        if {"start_date", "end_date"} <= fields.keys():
+            configs[name]["validate"] = ["ordered_dates"]
     if review:
         for config in configs.values():
             config["confirmation"] = "required"
