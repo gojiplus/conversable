@@ -301,6 +301,8 @@ class Gateway:
 
 
 class Agent:
+    """Manage conversational sessions for a service. Use a factory method below."""
+
     def __init__(
         self, spec, *, context=None, interpreter=None, gateway=None, clock=time.time
     ):
@@ -317,10 +319,12 @@ class Agent:
 
     @classmethod
     def from_openapi(cls, source, overlay=None, **kwargs):
+        """Build a mock conversation from a local OpenAPI file or dictionary."""
         return cls(compile_api(source, overlay), **kwargs)
 
     @classmethod
     def from_functions(cls, registry, overlay=None, **kwargs):
+        """Use function signatures to simulate calls without invoking the functions."""
         return cls(compile_functions(registry, overlay), **kwargs)
 
     @classmethod
@@ -334,6 +338,7 @@ class Agent:
         )
 
     def compile_report(self):
+        """Report which operations compiled and which are ready for live calls."""
         report = self.spec.report()
         if isinstance(self.gateway, ReaderGateway):
             report["live_ready"] = len(self.ops)
@@ -390,6 +395,7 @@ class Agent:
         return dict(drafts=state["drafts"], unassigned=unassigned)
 
     def chat(self, turn, session_id, expected_revision):
+        """Apply a turn at the expected revision or replay an identical retry."""
         with self.lock:
             require(turn.get("role", "user") == "user", "role")
             key = (session_id, turn["id"])
@@ -527,6 +533,7 @@ class Agent:
             return deepcopy(receipt or {"status": "unknown"})
 
     def run(self):
+        """Start a new interactive session in the terminal."""
         import uuid
 
         sid = uuid.uuid4().hex

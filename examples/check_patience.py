@@ -1,4 +1,4 @@
-"""Integration checks run separately so the core remains usable on Python 3.11."""
+"""Integration checks require the optional Understudy simulator."""
 
 import json
 from pathlib import Path

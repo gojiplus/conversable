@@ -3,3 +3,7 @@ __pycache__/
 .pytest_cache/
 dist/
 runs/
+
+_site/
+_doctest/
+docs/_build/

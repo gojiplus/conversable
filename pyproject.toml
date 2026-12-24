@@ -1,19 +1,22 @@
 [project]
 name = "conversable"
+authors = [{ name = "Conversable contributors" }]
 version = "0.1.0.dev0"
 description = "Build conversational interfaces for typed Python functions and OpenAPI services"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 readme = "README.md"
-keywords = ["conversation", "openapi", "dialogue", "framework"]
+keywords = ["conversation", "openapi", "dialog", "framework"]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Developers",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Programming Language :: Python :: 3",
 ]
 dependencies = ["PyYAML>=6.0.2", "jsonschema>=4.23"]
 
 [project.urls]
 Homepage = "https://github.com/gojiplus/conversable"
+Documentation = "https://gojiplus.github.io/conversable/"
 Repository = "https://github.com/gojiplus/conversable"
 Issues = "https://github.com/gojiplus/conversable/issues"
 
@@ -23,6 +26,14 @@ models = ["litellm>=1.70"]
 [dependency-groups]
 dev = ["black", "isort", "flake8", "pep8-naming", {include-group = "test"}]
 test = ["pytest>=8", "pytest-socket"]
+
+docs = [
+    "sphinx>=8",
+    "py-canon @ git+https://github.com/gojiplus/py-canon@v1",
+    "furo",
+    "myst-parser",
+    "sphinx-copybutton",
+]
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]

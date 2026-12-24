@@ -42,7 +42,7 @@ In a separate test the simulated user changes one character in an identifier. Fo
 
 [The new fixtures](examples/multi.json) adapt get-weather-data at c4b22be (daily, daily range and hourly range) and python-espncricinfo at e77ca5b (a match within a series). The wrappers require the end date and series ID for these specific tasks even where the underlying client permits omission. The tests use mock lookups. The 960 submission-limit sessions reuse 48 phrasings across four interfaces and five limits. The 384 stress sessions reuse the 12 named requests across interfaces, review settings and error scripts. Neither count represents independent users.
 
-Run `make patience` with uv for the Python 3.12 simulation and integration tests. It uses the sibling Understudy checkout when available and otherwise installs the published release in an isolated environment. Set `UNDERSTUDY=understudy==0.5.0` to force the published version. The [adapter](examples/patience.py) uses a deterministic simulator backend. No provider credentials are needed. The run writes manifest.json, trials.jsonl and report.md in runs/patience. Each row includes the action sequence, stopping reason, submission count and exact-call checks. The integration tests disable sockets and regenerate the report from those rows.
+Run `make patience` with uv for the Python 3.13 simulation and integration tests. It uses the sibling Understudy checkout when available and otherwise installs the published release in an isolated environment. Set `UNDERSTUDY=understudy==0.5.0` to force the published version. The [adapter](examples/patience.py) uses a deterministic simulator backend. No provider credentials are needed. The run writes manifest.json, trials.jsonl and report.md in runs/patience. Each row includes the action sequence, stopping reason, submission count and exact-call checks. The integration tests disable sockets and regenerate the report from those rows.
 
 ## Original eight-client comparison
 
@@ -63,7 +63,7 @@ The returns case tests a different problem. A customer changes a replacement to 
 
 ## Reproduce
 
-Use Python 3.11 or newer. Dependency installation may require network access.
+Use Python 3.13 or newer. Dependency installation may require network access.
 
 ```sh
 uv sync --frozen
