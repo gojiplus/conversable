@@ -11,7 +11,7 @@ from converse.extract import lookup, returns
 HERE = Path(__file__).parent
 
 
-def client_suite():
+def client_agent(extra=None, review=False):
     paths = {}
     configs = {}
     for service, _, op, key, pattern, *_ in rows:
@@ -30,9 +30,28 @@ def client_suite():
             }
         }
         configs[op] = {"effect": "read", "aliases": [service]}
-    menu = Agent.from_openapi(
+    for name, fields in (extra or {}).items():
+        paths["/" + name] = {
+            "get": {
+                "operationId": name,
+                "parameters": [
+                    {"in": "query", "name": key, "required": True, "schema": schema}
+                    for key, schema in fields.items()
+                ],
+                "responses": {"200": {"description": "Mock"}},
+            }
+        }
+        configs[name] = {"effect": "read", "label": name}
+    if review:
+        for config in configs.values():
+            config["confirmation"] = "required"
+    return Agent.from_openapi(
         {"openapi": "3.1.0", "paths": paths}, {"version": "0.1", "operations": configs}
     )
+
+
+def client_suite():
+    menu = client_agent()
     cases = []
     for service, kind, text, want in probes():
         if want is None:

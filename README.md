@@ -2,7 +2,30 @@
 
 Converse turns a small API into a guided conversation and tests it against other ways to ask for the same thing. This is an offline engineering prototype. The default gateway records requests in memory. It cannot contact a retailer or invoke a registered function.
 
-## First comparison
+## How much patience does each interface require?
+
+[Understudy results](reports/patience.md) cover 12 lookup goals across nine services. Each goal has four phrasings. The simulator selects the intended operation when shown a menu, knows the required values and stops after a specified number of submissions. A form collects the fields together. A menu asks for them one at a time. Both begin with an operation choice.
+
+| Interface | Completed within two submissions | Within three | Mean characters at five |
+|---|---:|---:|---:|
+| Menu | 32/48 | 40/48 | 13.33 |
+| Form | 48/48 | 48/48 | 13.33 |
+| Message, then menu on failure | 23/48 | 40/48 | 50.79 |
+| Message, then menu and form on failure | 23/48 | 48/48 | 50.79 |
+
+**Offer the form up front for these lookups.** For someone who already sent a message, grouping the remaining questions into a form rescued eight tasks at the three-submission limit. The simulated user can always find the correct menu item. This assumption favors the structured interfaces. There was no browser or human participant.
+
+For message entry followed by a form, a hit takes one submission and a miss takes three. If the hit rate is p, mean submissions are 3 − 2p. Beating a two-submission form requires more than 50% hits. Removing explicit commands leaves 11/36 hits (31%). A future interpreter would need at least 19/36 on the same mix to beat the form by this measure, assuming every accepted call is correct. This calculation ignores time spent reading, typing and searching the menu.
+
+### What a tool check misses
+
+In a separate test the simulated user changes one character in an identifier. For example, Zenodo record 1234567 becomes 1234560. A call to the correct operation with the wrong identifier can get a successful mock receipt. The evaluator checks the exact typed arguments, attempt count and receipt in addition to Understudy's required tool and terminal state. Across 384 stress sessions including controls, 138 passed those two Understudy checks with incorrect arguments. The script forces errors to test detection. Their prevalence in real traffic is unknown.
+
+[The new fixtures](examples/multi.json) adapt get-weather-data at c4b22be (daily, daily range and hourly range) and python-espncricinfo at e77ca5b (a match within a series). The wrappers require the end date and series ID for these specific tasks even where the underlying client permits omission. The tests use mock lookups. The 960 submission-limit sessions reuse 48 phrasings across four interfaces and five limits. The 384 stress sessions reuse the 12 named requests across interfaces, review settings and error scripts. Neither count represents independent users.
+
+Run `make patience` with uv for the Python 3.12 simulation and integration tests. It uses the sibling Understudy checkout when available and otherwise installs the published release in an isolated environment. Set `UNDERSTUDY=understudy==0.5.0` to force the published version. The [adapter](examples/patience.py) uses a deterministic simulator backend. No provider credentials are needed. The run writes manifest.json, trials.jsonl and report.md in runs/patience. Each row includes the action sequence, stopping reason, submission count and exact-call checks. The integration tests disable sockets and regenerate the report from those rows.
+
+## Original eight-client comparison
 
 Start with the menu visible for a one-field lookup. On these fixtures it took two actions to choose the operation and give the identifier. Local extraction took one turn when it recognized the entire opening. Otherwise it took three, because the user had to start over with the menu.
 

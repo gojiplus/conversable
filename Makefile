@@ -12,3 +12,10 @@ demo:
 	$(PYTHON) examples/clients.py
 ci-docker:
 	docker run --rm -v "$(CURDIR):/src:ro" python:3.11 sh -ec 'mkdir /work; cd /work; cp -r /src/converse /src/tests /src/examples /src/pyproject.toml /src/README.md /src/Makefile /src/.flake8 .; pip install . pytest pytest-socket black isort flake8; make ci'
+
+UNDERSTUDY ?= $(if $(wildcard ../understudy/pyproject.toml),../understudy,understudy==0.5.0)
+SIM = uv run --isolated --python 3.12 --frozen --with $(UNDERSTUDY) python
+.PHONY: patience
+patience:
+	$(SIM) -m pytest -q examples/check_patience.py
+	$(SIM) examples/patience.py

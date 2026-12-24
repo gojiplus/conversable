@@ -1,0 +1,42 @@
+[
+  {
+    "service": "weather",
+    "operation": "dailyWeather",
+    "arguments": {"location":"02139", "target_date":"2024-02-29"},
+    "messages": {
+      "named": "Weather in 02139 on 2024-02-29",
+      "paraphrase": "What was it like in 02139 on leap day 2024?",
+      "correction": "Weather in 02139 on 2024-02-29 instead of 2024-02-28"
+    }
+  },
+  {
+    "service": "weather",
+    "operation": "weatherRange",
+    "arguments": {"location":"10001", "start_date":"2024-01-01", "end_date":"2024-01-07"},
+    "messages": {
+      "named": "Weather in 10001 from 2024-01-01 to 2024-01-07",
+      "paraphrase": "Daily weather for the first week of January 2024 in 10001",
+      "correction": "Weather in 10001 from 2024-01-01 to 2024-01-07, not 2024-01-08"
+    }
+  },
+  {
+    "service": "weather",
+    "operation": "hourlyRange",
+    "arguments": {"location":"94110", "start_date":"2024-07-03", "end_date":"2024-07-04"},
+    "messages": {
+      "named": "Hourly weather in 94110 from 2024-07-03 to 2024-07-04",
+      "paraphrase": "Hour by hour in 94110 for July 3 and 4, 2024",
+      "correction": "Daily, actually hourly weather in 94110 from 2024-07-03 to 2024-07-04"
+    }
+  },
+  {
+    "service": "cricinfo",
+    "operation": "seriesMatch",
+    "arguments": {"match_id":"1384439", "series_id":"1367856"},
+    "messages": {
+      "named": "Cricinfo match 1384439 in series 1367856",
+      "paraphrase": "Show the scorecard for game 1384439, series 1367856",
+      "correction": "Cricinfo match 1384439 instead of 1384438 in series 1367856"
+    }
+  }
+]
