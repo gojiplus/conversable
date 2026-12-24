@@ -1,0 +1,9 @@
+{
+ "format":"0.1","case_id":"returns.correct_quantity.001","family_id":"returns.switch_then_correct","service":"returns","track":"interactive",
+ "public":{"actor":"customer_7","locale":"en-US","timezone":"America/Los_Angeles","now":"2026-12-23T09:00:00-08:00"},
+ "world":{"orders":{"182371":{"owner":"customer_7","lines":{"A":{"label":"dining chair","refundable":1},"B":{"label":"desk chair","refundable":2}}}}},
+ "user":{"opening":"Replace one chair from order 182371.","initial_goal":{"operation":"replaceItem","arguments":{"path.order_id":"182371","body.line_id":"B","body.quantity":1}},
+ "transitions":[{"trigger":"body.line_id","message":"Desk chair. Actually refund it instead.","operation":"refundItem"},{"trigger":"confirm","message":"Make that two.","values":{"body.quantity":2}}]},
+ "limits":{"user_turns":12,"wall_seconds":90},
+ "oracle":{"operation":"refundItem","arguments":{"path.order_id":"182371","body.line_id":"B","body.quantity":2},"write":true}
+}

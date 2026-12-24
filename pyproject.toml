@@ -1,0 +1,20 @@
+[project]
+name="converse-bench"
+version="0.1.0.dev0"
+description="Offline conversational API contracts and paired task benchmarks"
+requires-python=">=3.11"
+readme="README.md"
+dependencies=["PyYAML>=6.0.2","jsonschema>=4.23"]
+[project.optional-dependencies]
+models=["litellm>=1.70"]
+[dependency-groups]
+dev=["pytest","black","isort","flake8","pytest-socket"]
+[build-system]
+requires=["hatchling"]
+build-backend="hatchling.build"
+[tool.hatch.build.targets.wheel]
+packages=["converse"]
+[tool.isort]
+profile="black"
+[tool.pytest.ini_options]
+addopts="--disable-socket"

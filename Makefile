@@ -1,0 +1,14 @@
+export PATH := $(CURDIR)/.venv/bin:$(PATH)
+PYTHON := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
+lint:
+	black --check converse tests examples
+	isort --check-only converse tests examples
+	flake8 converse tests examples
+test:
+	$(PYTHON) -m pytest -q
+ci: lint test
+demo:
+	$(PYTHON) examples/run.py
+	$(PYTHON) examples/clients.py
+ci-docker:
+	docker run --rm -v "$(CURDIR):/src:ro" python:3.11 sh -ec 'mkdir /work; cd /work; cp -r /src/converse /src/tests /src/examples /src/pyproject.toml /src/README.md /src/Makefile /src/.flake8 .; pip install . pytest pytest-socket black isort flake8; make ci'

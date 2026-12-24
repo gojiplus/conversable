@@ -1,0 +1,19 @@
+version: "0.1"
+operations:
+  getOrder: {label: Order summary, effect: read}
+  refundItem:
+    label: Request a refund
+    effect: write
+    confirmation: required
+    fields: &fields
+      path.order_id: {label: Order number}
+      body.line_id: {label: Item, resolver: authorized_order_lines, depends_on: [path.order_id]}
+      body.quantity: {label: Number of units}
+    validate: [remaining_refundable_quantity]
+    result_fields: [request_id]
+    carry: {replaceItem: [path.order_id, body.line_id, body.quantity]}
+  replaceItem:
+    label: Request a replacement
+    effect: write
+    fields: *fields
+    result_fields: [request_id]

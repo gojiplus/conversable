@@ -1,0 +1,10 @@
+[
+ ["dataverse","data-tally@eb17cbb","datasetDownloads","id","doi:10\\.[0-9]+/[A-Za-z0-9/.-]+","doi:10.7910/DVN/XYZ","Dataverse downloads for doi:10.7910/DVN/XYZ","How popular is doi:10.7910/DVN/XYZ?","doi:10.7910/DVN/ABC"],
+ ["zenodo","data-tally@eb17cbb","recordDownloads","id","[0-9]+","1234567","Downloads for Zenodo record 1234567","How many downloads for record 1234567?","3456789"],
+ ["huggingface","data-tally@eb17cbb","hubDownloads","id","[A-Za-z0-9][\\w.-]*/[\\w.-]+","goji/demo","Show Hugging Face downloads for goji/demo","Counts on the hub for goji/demo","demo/two"],
+ ["pepy","package-tally@710bb55","pythonDownloads","name","[A-Za-z0-9][A-Za-z0-9._-]*","rowvoi","Pepy downloads for rowvoi","How popular is rowvoi on PyPI?","requests"],
+ ["cran","package-tally@710bb55","rDownloads","name","[A-Za-z][A-Za-z0-9.]*","tuber","CRAN downloads for tuber","R package count for tuber","ggplot2"],
+ ["youtube","tuber@4f61f0d","videoStats","video_ids","[A-Za-z0-9_-]{11}","dQw4w9WgXcQ","YouTube stats for dQw4w9WgXcQ","Views on video dQw4w9WgXcQ","abcdefghijk"],
+ ["cricinfo","python-espncricinfo@e77ca5b","player","player_id","[0-9]+","35320","Cricinfo player 35320","Find player 35320","253802"],
+ ["wayback","wayback@2264935","search","url","https?://[^ ]+","https://example.org","Wayback captures for https://example.org","Archived snapshots of https://example.org","https://example.com"]
+]

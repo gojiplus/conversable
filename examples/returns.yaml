@@ -1,0 +1,47 @@
+openapi: 3.0.3
+info: {title: Returns, version: "1"}
+components:
+  parameters:
+    order:
+      name: order_id
+      in: path
+      required: true
+      schema: {type: string, pattern: '^[0-9]{6}$'}
+  requestBodies:
+    item:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [line_id, quantity]
+            properties:
+              line_id: {type: string, minLength: 1}
+              quantity: {type: integer, minimum: 1, maximum: 10}
+  responses:
+    recorded:
+      description: Request recorded
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [request_id]
+            properties: {request_id: {type: string}}
+paths:
+  /orders/{order_id}:
+    parameters: [{$ref: '#/components/parameters/order'}]
+    get:
+      operationId: getOrder
+      responses: {"200": {description: Summary}}
+  /orders/{order_id}/refunds:
+    post:
+      operationId: refundItem
+      parameters: [{$ref: '#/components/parameters/order'}]
+      requestBody: {$ref: '#/components/requestBodies/item'}
+      responses: {"201": {$ref: '#/components/responses/recorded'}}
+  /orders/{order_id}/replacements:
+    post:
+      operationId: replaceItem
+      parameters: [{$ref: '#/components/parameters/order'}]
+      requestBody: {$ref: '#/components/requestBodies/item'}
+      responses: {"201": {$ref: '#/components/responses/recorded'}}

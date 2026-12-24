@@ -1,0 +1,81 @@
+# Converse
+
+Converse turns a small API into a guided conversation and tests it against other ways to ask for the same thing. This is an offline engineering prototype. The default gateway records requests in memory. It cannot contact a retailer or invoke a registered function.
+
+## First comparison
+
+Start with the menu visible for a one-field lookup. On these fixtures it took two actions to choose the operation and give the identifier. Local extraction took one turn when it recognized the entire opening. Otherwise it took three, because the user had to start over with the menu.
+
+| Interface | Correct mock calls | User turns | Choices | Typed characters |
+|---|---:|---:|---:|---:|
+| Message first, labeled fields | 32/32 | 80 | 24 | 1,453 |
+| Message first, local rules | 32/32 | 66 | 17 | 1,381 |
+| Menu first, same Converse agent | 32/32 | 64 | 32 | 324 |
+| Independent menu adapter | 32/32 | 64 | 32 | 324 |
+
+The local rules resolved 15 openings. With this mix they need more than 16 of 32 to beat a two-turn menu. On the eight requests naming a service, they used ten turns versus sixteen for the visible menu. They missed all eight paraphrases and all eight corrections. The visible menu takes fewer typed characters but requires finding an option among eight. We did not measure search time, ease or abandonment.
+
+Each of eight operations has **one** synthetic goal expressed four ways. Users always answer a recognized question. A turn is one user message or control submission. A choice is a menu selection or switch. Characters count opening text, typed field values and literal confirmations. The transcript track also has 24 no-action cases. Both parsers abstained on all 24 after development. Earlier, the local parser returned the second ID in seven of eight comparisons such as `Cricinfo player 35320 versus Cricinfo player 253802`. The regression now requires one complete clause. These examples are public development data.
+
+The returns case tests a different problem. A customer changes a replacement to a refund and then changes the quantity. With the fixture grammar the customer took four turns and typed 92 characters. With the guided controls the customer took eight turns and typed 47 characters. Both recorded one mock refund for line B, quantity 2. A single scripted conversation cannot establish which interface people prefer.
+
+## Reproduce
+
+Use Python 3.11 or newer. Dependency installation may require network access.
+
+```sh
+uv sync --frozen
+make ci
+make demo
+.venv/bin/python -c 'from converse.bench import Report; print(Report.load("runs/clients").markdown())'
+```
+
+Tests disable sockets. The demo needs no credentials. It writes manifest.json, coverage.json, trials.jsonl, events.jsonl and report.md beneath runs/clients, runs/transcript and runs/returns. Reuse of those paths replaces the previous demo. Timings vary. In the transcript experiment, exact means the ordered operations, qualified values, missing fields, unresolved mentions and dispositions matched. Interactive success requires exactly one correct attempt, the expected final mock balance, a matching receipt and fresh confirmation for a write. The simulator accepts only the current goal. A timeout after submission leaves an unknown outcome. Use agent.resume with its dispatch ID to consult the in-memory receipt.
+
+## What came from the clients
+
+[Fixture rows](examples/clients.json) record source revisions, exposed names, argument patterns, sample values and messages. [The builder](examples/run.py) creates eight scalar wrappers in one shared catalog. These are hand-selected subsets. An 8/8 compile result measures those wrappers only. Full client inventories and setup minutes remain unmeasured.
+
+| Client | Operation modeled | Offline check |
+|---|---|---|
+| data-tally | Dataverse DOI, Zenodo concept record, Hugging Face dataset | Real collect, URL builder and response parser with fixture transport |
+| package-tally | Pepy package badge, CRAN logs totals | Real collect and response parser with fixture transport |
+| tuber | get_video_stats | One video ID from the vector argument |
+| python-espncricinfo | Player | One string player ID |
+| wayback | WaybackClient.search | URL only |
+
+With data-tally and package-tally beside this checkout, run `.venv/bin/python examples/check_clients.py`. The expected count of 7 is synthetic. The five integration checks are separate from scoring. The other three APIs have no client execution check.
+
+## Try a service
+
+```python
+import json
+from pathlib import Path
+from converse import Agent
+from converse.extract import returns
+
+case = json.loads(Path("examples/returns.json").read_text())
+context = case["public"] | case["world"]
+agent = Agent.from_openapi("examples/returns.yaml", "examples/overlay.yaml",
+                           context=context, interpreter=returns)
+print(agent.compile_report())
+print(agent.parse([{"id": "u1", "role": "user",
+                    "text": "Replace one chair from order 182371."}], context))
+agent.run()
+```
+
+In the terminal choose refundItem, enter 182371, choose B and enter 1. At review enter body.quantity=2, then yes. With no overlay only getOrder is ready for the mock. Both POST operations need an explicit effect. The overlay enables three mock operations and zero live operations.
+
+For typed functions use `Agent.from_functions({"lookup": lookup})`. Keyword arguments are qualified as query fields. Optional annotations permit null. A Python default permits omission. Only register trusted functions because Python resolves their annotations.
+
+## Extend the comparison
+
+A local interpreter takes text, the current draft and the public operation catalog. It returns None or an edit such as `{"kind":"select","operation":"player","values":{"query.player_id":"35320"}}`. See [the grammar](converse/extract.py). The runtime validates the edit. Only a user reply to the current confirmation token can approve a write. An application must authenticate its own turns. Resolver and validator functions live in the HOOKS registry in [runtime.py](converse/runtime.py). Only use pure snapshot lookups.
+
+For a separate interactive system pass a factory taking a mock gateway to Benchmark.compare. The adapter implements reset(public) and step(turn). Return an action dictionary with kind and token. Menu responses include choices, field prompts include field, and confirmations include operation and arguments. Send calls to gateway.execute and return its receipt. See [the independent adapter](examples/direct.py). The optional start method displays a menu before user input. A transcript adapter implements parse(messages, public). Benchmark.load reads one case file or a directory of *.case.json and *.case.yaml files. Adapters run in process and must be trusted. Run untrusted systems separately.
+
+The optional [LiteLLM adapter](converse/models.py) uses structured output for initial selection only. Install with `uv sync --frozen --extra models`. It requires an explicit provider/model, a positive per-turn dollar budget and a conservative per-token price. Budget screening is an estimate. The user message goes to the configured provider, so use approved synthetic inputs only. No paid inference was run. Local compute, integration cost and provider performance remain unknown.
+
+## Limits
+
+This build targets the regression examples. It handles local OpenAPI scalar requests, a subset of Python signatures and English controls. It does not implement the entire proposed v0.1 contract. Missing pieces include full dialect conformance, arbitrary response projections, explicit empty optional bodies, comprehensive evidence spans and replay, durable dispatch, production identity and permissions, hard provider and process isolation, general multi-intent resolution and launch decisions. Reports describe this fixed inventory. There is no held-out pilot, external benchmark score, RowVoi experiment, human trial or deployment evidence. A useful next test would sample real openings before choosing aliases and randomize whether the menu is visible.
