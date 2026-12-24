@@ -13,11 +13,11 @@ from understudy.models import Expectations, Persona, Scene
 from understudy.runner import AgentResponse, run
 from understudy.trace import ToolCall
 
-from converse import Agent
-from converse.bench import Driver, respond, score
-from converse.compiler import canonical, digest
-from converse.extract import lookup
-from converse.runtime import Gateway
+from turntrial import Agent
+from turntrial.bench import Driver, respond, score
+from turntrial.compiler import canonical, digest
+from turntrial.extract import lookup
+from turntrial.runtime import Gateway
 
 ZIP = {"type": "string", "pattern": "^[0-9]{5}$"}
 DATE = {"type": "string", "format": "date"}

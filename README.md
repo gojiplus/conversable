@@ -1,6 +1,8 @@
-# Converse
+# TurnTrial
 
-Converse turns a small API into a guided conversation and tests it against other ways to ask for the same thing. This is an offline engineering prototype. The default gateway records requests in memory. It cannot contact a retailer or invoke a registered function.
+TurnTrial turns a small API into a guided conversation and tests it against other ways to ask for the same thing. This is an offline engineering prototype. The default gateway records requests in memory. It cannot contact a retailer or invoke a registered function.
+
+Install from the checkout with `uv sync --frozen`. The repository, distribution and Python import now share the name `turntrial`. The prototype used the repository and import `converse` and the distribution `converse-bench`.
 
 ## Two requests across client APIs
 
@@ -15,7 +17,9 @@ The expanded benchmark covers 36 operations under 27 service labels from 20 repo
 | Local rules with menu fallback | 16/18 | 0/18 |
 | Local rules with grouped fallback | 16/18 | 0/18 |
 
-The rules were written alongside the familiar examples. Rephrasing exposes their dependence on those templates. With six submissions, grouped fallback recovers all 18 rephrased sessions. The form finishes in four submissions by design because the simulator knows which operation to select and all its inputs. No human ease or naturalness score follows from these numbers.
+The four-submission limit makes the menu look worse than it is. Each pair needs two operation choices plus one answer per field. Only seven pairs have just two fields between them. With eight submissions the menu completes 18/18 in both conditions. The simulator always chooses correctly.
+
+The local parser recognized none of the 36 rephrased openings. For example, it expects “Street View at 0, -78.45” and misses “Is there street imagery at latitude zero, longitude -78.45?” That is a gap in this particular grammar. After two misses, a pair costs two extra messages on top of the menu. All 18 pairs finish within ten submissions, or six with grouped fallback. The form finishes in four submissions by design because the simulator knows which operation to select and all its inputs. No human ease or naturalness score follows from these numbers.
 
 For example, the user asks for a walk from Union Station to Millennium Park. The local rule extracts both place names and asks about alternatives. The expected boolean is false. Another request asks for the status of OCR task 000421. Its ID must stay a string. Tests reject invalid date ranges, out-of-range coordinates, non-scalar fields and invalid choices. The [catalog](examples/catalog.yaml) is separate from the [goal scripts](examples/requests.json) and [alternative wording](examples/rephrasings.json).
 
@@ -52,7 +56,7 @@ Start with the menu visible for a one-field lookup. On these fixtures it took tw
 |---|---:|---:|---:|---:|
 | Message first, labeled fields | 32/32 | 80 | 24 | 1,453 |
 | Message first, local rules | 32/32 | 66 | 17 | 1,381 |
-| Menu first, same Converse agent | 32/32 | 64 | 32 | 324 |
+| Menu first, same TurnTrial agent | 32/32 | 64 | 32 | 324 |
 | Independent menu adapter | 32/32 | 64 | 32 | 324 |
 
 The local rules resolved 15 openings. With this mix they need more than 16 of 32 to beat a two-turn menu. On the eight requests naming a service, they used ten turns versus sixteen for the visible menu. They missed all eight paraphrases and all eight corrections. The visible menu takes fewer typed characters but requires finding an option among eight. We did not measure search time, ease or abandonment.
@@ -69,7 +73,7 @@ Use Python 3.11 or newer. Dependency installation may require network access.
 uv sync --frozen
 make ci
 make demo
-.venv/bin/python -c 'from converse.bench import Report; print(Report.load("runs/clients").markdown())'
+.venv/bin/python -c 'from turntrial.bench import Report; print(Report.load("runs/clients").markdown())'
 ```
 
 Tests disable sockets. The demo needs no credentials. It writes manifest.json, coverage.json, trials.jsonl, events.jsonl and report.md beneath runs/clients, runs/transcript and runs/returns. Reuse of those paths replaces the previous demo. Timings vary. In the transcript experiment, exact means the ordered operations, qualified values, missing fields, unresolved mentions and dispositions matched. Interactive success requires exactly one correct attempt, the expected final mock balance, a matching receipt and fresh confirmation for a write. The simulator accepts only the current goal. A timeout after submission leaves an unknown outcome. Use agent.resume with its dispatch ID to consult the in-memory receipt.
@@ -93,8 +97,8 @@ With data-tally and package-tally beside this checkout, run `.venv/bin/python ex
 ```python
 import json
 from pathlib import Path
-from converse import Agent
-from converse.extract import returns
+from turntrial import Agent
+from turntrial.extract import returns
 
 case = json.loads(Path("examples/returns.json").read_text())
 context = case["public"] | case["world"]
@@ -112,11 +116,11 @@ For typed functions use `Agent.from_functions({"lookup": lookup})`. Keyword argu
 
 ## Extend the comparison
 
-A local interpreter takes text, the current draft and the public operation catalog. It returns None or an edit such as `{"kind":"select","operation":"player","values":{"query.player_id":"35320"}}`. See [the grammar](converse/extract.py). The runtime validates the edit. Only a user reply to the current confirmation token can approve a write. An application must authenticate its own turns. Resolver and validator functions live in the HOOKS registry in [runtime.py](converse/runtime.py). Only use pure snapshot lookups.
+A local interpreter takes text, the current draft and the public operation catalog. It returns None or an edit such as `{"kind":"select","operation":"player","values":{"query.player_id":"35320"}}`. See [the grammar](src/turntrial/extract.py). The runtime validates the edit. Only a user reply to the current confirmation token can approve a write. An application must authenticate its own turns. Resolver and validator functions live in the HOOKS registry in [runtime.py](src/turntrial/runtime.py). Only use pure snapshot lookups.
 
 For a separate interactive system pass a factory taking a mock gateway to Benchmark.compare. The adapter implements reset(public) and step(turn). Return an action dictionary with kind and token. Menu responses include choices, field prompts include field, and confirmations include operation and arguments. Send calls to gateway.execute and return its receipt. See [the independent adapter](examples/direct.py). The optional start method displays a menu before user input. A transcript adapter implements parse(messages, public). Benchmark.load reads one case file or a directory of *.case.json and *.case.yaml files. Adapters run in process and must be trusted. Run untrusted systems separately.
 
-The optional [LiteLLM adapter](converse/models.py) uses structured output for initial selection only. Install with `uv sync --frozen --extra models`. It requires an explicit provider/model, a positive per-turn dollar budget and a conservative per-token price. Budget screening is an estimate. The user message goes to the configured provider, so use approved synthetic inputs only. No paid inference was run. Local compute, integration cost and provider performance remain unknown.
+The optional [LiteLLM adapter](src/turntrial/models.py) uses structured output for initial selection only. Install with `uv sync --frozen --extra models`. It requires an explicit provider/model, a positive per-turn dollar budget and a conservative per-token price. Budget screening is an estimate. The user message goes to the configured provider, so use approved synthetic inputs only. No paid inference was run. Local compute, integration cost and provider performance remain unknown.
 
 ## Limits
 

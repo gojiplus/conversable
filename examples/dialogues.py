@@ -12,8 +12,8 @@ from understudy.check import check
 from understudy.models import Expectations, Persona, Scene
 from understudy.runner import run
 
-from converse.bench import respond
-from converse.compiler import canonical, digest, read
+from turntrial.bench import respond
+from turntrial.compiler import canonical, digest, read
 
 HERE = Path(__file__).parent
 CAT = read(HERE / "catalog.yaml")
@@ -195,13 +195,29 @@ def trial(spec, pair, arm, limit, style="named"):
 
 
 def summary(all_rows):
-    rows = [r for r in all_rows if r["style"] == "named"]
+    complete = [r for r in all_rows if r["style"] == "rephrased" and r["limit"] == 10]
+    menus = [r for r in complete if r["arm"] == "menu"]
+    local = [r for r in complete if r["arm"] == "local"]
+    misses = sum(r["actions"].count("menu") for r in local)
+    total = sum(len(r["goals"]) for r in local)
+    within_four = sum(r["turns"] <= 4 and r["success"] for r in menus)
+    longest = max(r["turns"] for r in menus)
     lines = [
         "# Two requests per conversation",
         "",
         "Each session has two independent read requests. Both must match in order, "
         "including typed arguments and mock receipts. A partial session earns one "
         "matched goal if its first lookup was correct.",
+        "",
+        "## What the submission limit measures",
+        "",
+        f"The guided menu needs two selections plus one answer per field. Only "
+        f"{within_four}/{len(menus)} pairs fit in four submissions. The longest "
+        f"takes {longest}. The simulated user knows which choices to make.",
+        "",
+        f"The example grammar fell back to the menu on {misses}/{total} rephrased "
+        "requests. Each miss costs one extra message. This measures the coverage "
+        "of the patterns in this example. Other grammars can give different results.",
         "",
         "## Named requests",
         "",

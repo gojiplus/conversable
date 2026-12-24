@@ -8,8 +8,8 @@ import dialogues as study
 import pytest
 from inventory import SOURCES, inventory
 
-from converse import Agent
-from converse.compiler import canonical
+from turntrial import Agent
+from turntrial.compiler import canonical
 
 REPORTS = Path(__file__).resolve().parents[1] / "reports"
 
@@ -76,7 +76,20 @@ def test_sessions(tmp_path, monkeypatch):
         for line in (tmp_path / "trials.jsonl").read_text().splitlines()
     ]
     assert len({row["id"] for row in rows}) == len(rows) == 864
+    sizes = {
+        goal["operation"]: len(goal["arguments"])
+        for pair in study.requests()
+        for goal in pair
+    }
     for row in rows:
+        if row["arm"] == "menu" or (
+            row["style"] == "rephrased" and row["arm"] == "local"
+        ):
+            expected = sum(1 + sizes[name] for name in row["goals"])
+            if row["arm"] == "local":
+                expected += len(row["goals"])
+            assert row["turns"] == min(expected, row["limit"])
+            assert row["success"] == (expected <= row["limit"])
         assert row["turns"] <= row["limit"]
         assert len(row["latency_ms"]) == row["turns"]
         assert row["success"] == (row["matched"] == 2 and not row["wrong"])

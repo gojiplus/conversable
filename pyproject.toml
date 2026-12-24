@@ -1,20 +1,39 @@
 [project]
-name="converse-bench"
-version="0.1.0.dev0"
-description="Offline conversational API contracts and paired task benchmarks"
-requires-python=">=3.11"
-readme="README.md"
-dependencies=["PyYAML>=6.0.2","jsonschema>=4.23"]
+name = "turntrial"
+version = "0.1.0.dev0"
+description = "Build and benchmark conversational interfaces for typed APIs offline"
+requires-python = ">=3.11"
+readme = "README.md"
+keywords = ["conversation", "openapi", "benchmark", "evaluation"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+]
+dependencies = ["PyYAML>=6.0.2", "jsonschema>=4.23"]
+
+[project.urls]
+Homepage = "https://github.com/gojiplus/turntrial"
+Repository = "https://github.com/gojiplus/turntrial"
+Issues = "https://github.com/gojiplus/turntrial/issues"
+
 [project.optional-dependencies]
-models=["litellm>=1.70"]
+models = ["litellm>=1.70"]
+
 [dependency-groups]
-dev=["pytest","black","isort","flake8","pytest-socket"]
+dev = ["black", "isort", "flake8", "pep8-naming", {include-group = "test"}]
+test = ["pytest>=8", "pytest-socket"]
+
 [build-system]
-requires=["hatchling"]
-build-backend="hatchling.build"
-[tool.hatch.build.targets.wheel]
-packages=["converse"]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
 [tool.isort]
-profile="black"
+profile = "black"
+
 [tool.pytest.ini_options]
-addopts="--disable-socket"
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "--disable-socket --strict-config --strict-markers -ra"
+xfail_strict = true
+log_level = "WARNING"

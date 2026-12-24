@@ -6,11 +6,11 @@ from typing import Literal
 
 import pytest
 
-from converse import Agent
-from converse.bench import Benchmark, Report, risk_gate, score, summarize, zero_upper
-from converse.compiler import compile_api, read
-from converse.extract import returns
-from converse.runtime import LINE, ORDER, QTY, Gateway
+from turntrial import Agent
+from turntrial.bench import Benchmark, Report, risk_gate, score, summarize, zero_upper
+from turntrial.compiler import compile_api, read
+from turntrial.extract import returns
+from turntrial.runtime import LINE, ORDER, QTY, Gateway
 
 ROOT = Path("examples")
 CASE = read(ROOT / "returns.json")
@@ -246,7 +246,7 @@ def test_offline_inventory(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT.resolve()))
     from run import DirectMenu, catalog, client_suite, transcript_suite
 
-    from converse.extract import lookup
+    from turntrial.extract import lookup
 
     suite, menu = client_suite()
     local = Agent(menu.spec, interpreter=lookup)
@@ -283,7 +283,7 @@ def test_fault_trial():
 
 
 def test_model_budget():
-    from converse.models import LiteLLM
+    from turntrial.models import LiteLLM
 
     a = Agent(SPEC, interpreter=LiteLLM("no/provider"))
     action = a.chat(MESSAGES[0], "s", 0)["action"]

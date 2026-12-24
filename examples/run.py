@@ -4,9 +4,9 @@ from pathlib import Path
 from clients import catalog, probes, rows
 from direct import DirectMenu
 
-from converse import Agent
-from converse.bench import Benchmark, Driver
-from converse.extract import lookup, returns
+from turntrial import Agent
+from turntrial.bench import Benchmark, Driver
+from turntrial.extract import lookup, returns
 
 HERE = Path(__file__).parent
 

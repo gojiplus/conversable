@@ -2,6 +2,12 @@
 
 Each session has two independent read requests. Both must match in order, including typed arguments and mock receipts. A partial session earns one matched goal if its first lookup was correct.
 
+## What the submission limit measures
+
+The guided menu needs two selections plus one answer per field. Only 7/18 pairs fit in four submissions. The longest takes 8. The simulated user knows which choices to make.
+
+The example grammar fell back to the menu on 36/36 rephrased requests. Each miss costs one extra message. This measures the coverage of the patterns in this example. Other grammars can give different results.
+
 ## Named requests
 
 | Submission cap | Interface | Full sessions | Matched goals | Wrong attempts (sessions) | Mean submissions | Mean characters |
